@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC L&R Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16213E;
+    --ink-soft:#3B4A6B;
+    --paper:#EEF1F5;
+    --paper-raised:#FFFFFF;
+    --gold:#C9A227;
+    --gold-soft:#F0E3B4;
+    --green:#2F855A;
+    --green-bg:#E7F5EC;
+    --red:#C0392B;
+    --red-bg:#FBEAE8;
+    --text:#1D2433;
+    --text-muted:#616E80;
+    --border:#D7DDE6;
+    --listen:#3F5AA6;
+    --listen-bg:#E9EDF9;
+    --read:#8A6A1D;
+    --read-bg:#FBF1DA;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(22,33,62,0.06), 0 10px 30px rgba(22,33,62,0.05);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--text);
+    font-family:'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height:1.7;
+    min-height:100vh;
+  }
+  h1,h2,h3{
+    font-family:'Noto Serif JP', serif;
+    color:var(--ink);
+    margin:0 0 0.4em 0;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  #app{ max-width:900px; margin:0 auto; padding:20px 18px 80px; }
+  button{ font-family:inherit; cursor:pointer; }
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:22px; flex-wrap:wrap;
+  }
+  .tbBtn{
+    background:var(--paper-raised); border:1px solid var(--border); color:var(--ink-soft);
+    padding:8px 14px; border-radius:999px; font-size:13px; font-weight:500;
+    transition:all .15s;
+  }
+  .tbBtn:hover{ border-color:var(--ink-soft); color:var(--ink); }
+  .tbRight{ display:flex; gap:10px; align-items:center; margin-left:auto; }
+  .qCount, .timer{
+    background:var(--ink); color:#fff; padding:6px 12px; border-radius:8px; font-size:13px;
+  }
+  .timer{ background:var(--ink-soft); }
+
+  /* ---- hero / home ---- */
+  .hero{ padding:38px 4px 30px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; letter-spacing:0.18em; font-size:12px;
+    color:var(--gold); font-weight:700; margin-bottom:14px;
+  }
+  .hero h1{ font-size:clamp(28px,5vw,42px); line-height:1.35; font-weight:900; }
+  .lede{ color:var(--text-muted); font-size:15.5px; max-width:560px; }
+
+  .modeGrid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px; }
+  @media (max-width:680px){ .modeGrid{ grid-template-columns:1fr; } }
+  .modeCard{
+    background:var(--paper-raised); border:1px solid var(--border); border-radius:var(--radius);
+    padding:26px 24px; box-shadow:var(--shadow); position:relative; transition:transform .18s, box-shadow .18s;
+  }
+  .modeCard:hover{ transform:translateY(-3px); box-shadow:0 6px 18px rgba(22,33,62,0.1), 0 16px 36px rgba(22,33,62,0.08); }
+  .modeNum{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.14em; color:var(--gold); font-weight:700; margin-bottom:10px; }
+  .modeCard h2{ font-size:22px; margin-bottom:10px; }
+  .modeCard p{ color:var(--text-muted); font-size:14px; min-height:66px; }
+  .modeMeta{ font-size:12px; color:var(--ink-soft); margin:14px 0 18px; }
+  .modeCta{ font-weight:700; color:var(--ink); border-top:1px solid var(--border); padding-top:14px; }
+
+  /* ---- section select ---- */
+  .screenTitle{ font-size:24px; }
+  .screenSub{ color:var(--text-muted); font-size:14px; margin-top:-6px; margin-bottom:22px; }
+  .partGrid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:680px){ .partGrid{ grid-template-columns:1fr; } }
+  .partCard{
+    background:var(--paper-raised); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px 20px; box-shadow:var(--shadow); transition:transform .15s;
+  }
+  .partCard:hover{ transform:translateY(-2px); }
+  .partCardTop{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .partNum{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--ink); font-size:14px; }
+  .secTag{ font-size:10px; letter-spacing:0.08em; font-weight:700; padding:3px 8px; border-radius:5px; }
+  .partCard.listen .secTag{ background:var(--listen-bg); color:var(--listen); }
+  .partCard.read .secTag{ background:var(--read-bg); color:var(--read); }
+  .partCard h3{ font-size:17px; margin-bottom:2px; }
+  .partEn{ font-size:12px; color:var(--text-muted); margin:0 0 10px; }
+  .partCount{ font-size:12px; color:var(--ink-soft); font-weight:500; }
+
+  .badge{ display:inline-block; font-size:11px; font-weight:700; padding:4px 10px; border-radius:6px; margin-right:8px; letter-spacing:.02em; }
+  .badge.listen{ background:var(--listen-bg); color:var(--listen); }
+  .badge.read{ background:var(--read-bg); color:var(--read); }
+  .subLabel{ font-size:12px; color:var(--text-muted); }
+
+  /* ---- loading ---- */
+  .loadingWrap{ display:flex; justify-content:center; padding-top:60px; }
+  .loadCard{
+    background:var(--paper-raised); border:1px solid var(--border); border-radius:var(--radius);
+    padding:40px 34px; text-align:center; max-width:420px; box-shadow:var(--shadow);
+  }
+  .loadIcon{ font-size:38px; margin-bottom:10px; }
+  .loadIcon.spin{ animation:spin 2.6s linear infinite; display:inline-block; }
+  @keyframes spin{ from{transform:rotate(0);} to{transform:rotate(360deg);} }
+  .loadCard p{ color:var(--text-muted); font-size:13.5px; }
+  .loadCard.error h2{ color:var(--red); }
+  .progressOuter{ background:var(--paper); border-radius:999px; height:10px; overflow:hidden; margin:18px 0 8px; }
+  .progressOuter.thin{ height:5px; margin:0 0 20px; }
+  .progressInner{ background:linear-gradient(90deg, var(--gold), var(--ink)); height:100%; transition:width .3s; }
+  .progressLabel{ font-size:12px; color:var(--text-muted); }
+
+  /* ---- quiz ---- */
+  .quizCard{
+    background:var(--paper-raised); border:1px solid var(--border); border-radius:var(--radius);
+    padding:26px 26px 22px; box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .stimBox{
+    background:var(--paper); border:1px dashed var(--border); border-radius:10px;
+    padding:20px; margin:14px 0; text-align:center;
+  }
+  .photoFrame{
+    width:120px; height:90px; margin:0 auto 12px; background:#fff; border:2px solid var(--ink);
+    border-radius:8px; display:flex; align-items:center; justify-content:center; box-shadow:3px 3px 0 var(--gold-soft);
+  }
+  .photoEmoji{ font-size:38px; }
+  .stimHint{ font-size:13px; color:var(--text-muted); margin:0 0 14px; }
+  .speakBtn{
+    background:var(--ink); color:#fff; border:none; padding:12px 22px; border-radius:999px;
+    font-weight:700; font-size:14px; margin:4px 6px;
+  }
+  .speakBtn:hover{ background:var(--ink-soft); }
+  .ghostBtn{
+    background:transparent; border:1px solid var(--border); color:var(--ink-soft);
+    padding:10px 18px; border-radius:999px; font-size:13px; margin:4px 6px;
+  }
+  .scriptBox{
+    background:#fff; border:1px solid var(--border); border-radius:8px; padding:14px 16px;
+    margin-top:12px; text-align:left; font-size:14px; color:var(--text); line-height:1.8;
+    white-space:pre-wrap;
+  }
+  .scriptBox.small{ font-size:13px; }
+  .passageBox{
+    background:var(--paper); border:1px solid var(--border); border-radius:10px; padding:18px 20px;
+    margin:14px 0; font-size:14.5px; line-height:1.85; white-space:pre-wrap;
+  }
+  .passageBox.small{ font-size:13px; padding:14px 16px; }
+  .qText{ font-size:16px; font-weight:500; margin:16px 0 14px; color:var(--ink); }
+  .qText.sentence{ font-size:16.5px; line-height:1.9; }
+  .qText.small{ font-size:14px; margin:10px 0; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .optBtn{
+    display:flex; align-items:center; gap:12px; text-align:left;
+    background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:13px 16px;
+    font-size:14.5px; transition:all .12s;
+  }
+  .optBtn:hover:not(:disabled){ border-color:var(--ink-soft); background:var(--paper); }
+  .optBtn:disabled{ cursor:default; }
+  .optLabel{
+    width:26px; height:26px; border-radius:50%; background:var(--paper); color:var(--ink);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex:none;
+  }
+  .optBtn.selected{ border-color:var(--gold); background:var(--gold-soft); }
+  .optBtn.selected.locked{ opacity:0.85; }
+  .optBtn.correct{ border-color:var(--green); background:var(--green-bg); }
+  .optBtn.correct .optLabel{ background:var(--green); color:#fff; }
+  .optBtn.wrong{ border-color:var(--red); background:var(--red-bg); }
+  .optBtn.wrong .optLabel{ background:var(--red); color:#fff; }
+  .options.small .optBtn{ padding:9px 13px; font-size:13px; }
+  div.optBtn.small{ display:flex; }
+
+  .explainBox{
+    margin-top:18px; border-radius:10px; padding:16px 18px; font-size:13.5px;
+    background:var(--paper); border:1px solid var(--border);
+  }
+  .explainBox.ok{ background:var(--green-bg); border-color:#bfe0cc; }
+  .explainBox.ng{ background:var(--red-bg); border-color:#f0c9c4; }
+  .explainHead{ font-weight:700; margin-bottom:10px; color:var(--ink); }
+  .explainRow{ display:flex; gap:10px; margin-bottom:6px; align-items:flex-start; }
+  .explainRow:last-child{ margin-bottom:0; }
+  .explainLabel{
+    flex:none; font-size:11px; font-weight:700; color:#fff; background:var(--ink-soft);
+    padding:2px 8px; border-radius:5px; margin-top:2px;
+  }
+  .explainBox.small{ margin-top:14px; }
+
+  .primaryBtn{
+    background:var(--ink); color:#fff; border:none; padding:13px 24px; border-radius:999px;
+    font-weight:700; font-size:14.5px; margin-top:16px;
+  }
+  .primaryBtn:hover{ background:var(--ink-soft); }
+  .primaryBtn.wide{ display:block; width:100%; }
+
+  .quizNav{ display:flex; justify-content:space-between; gap:12px; }
+  .navBtn{
+    flex:1; background:var(--paper-raised); border:1.5px solid var(--border); color:var(--ink-soft);
+    padding:14px; border-radius:10px; font-weight:700; font-size:14px;
+  }
+  .navBtn.primary{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .navBtn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .finishRow{ text-align:center; margin-top:14px; }
+  .linkBtn{ background:none; border:none; color:var(--text-muted); font-size:12.5px; text-decoration:underline; }
+
+  /* ---- review ---- */
+  .scoreCard{
+    display:flex; gap:28px; align-items:center; background:var(--paper-raised); border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px; box-shadow:var(--shadow); margin-bottom:22px; flex-wrap:wrap;
+  }
+  .dialWrap{ position:relative; width:130px; height:130px; flex:none; }
+  .dial{ width:130px; height:130px; transform:rotate(-90deg); }
+  .dialBg{ fill:none; stroke:var(--paper); stroke-width:12; }
+  .dialFg{ fill:none; stroke:var(--gold); stroke-width:12; stroke-linecap:round; transition:stroke-dashoffset .6s; }
+  .dialCenter{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .dialPct{ font-size:24px; font-weight:700; color:var(--ink); }
+  .dialSub{ font-size:11px; color:var(--text-muted); }
+  .scoreStats{ flex:1; min-width:220px; }
+  .statRow{ display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .statRow.total{ font-weight:700; color:var(--ink); border-bottom:none; padding-top:12px; }
+  .scoreNote{ font-size:11.5px; color:var(--text-muted); margin-top:8px; }
+
+  .reviewActions{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px; }
+  .reviewSubTitle{ font-size:18px; margin-bottom:14px; }
+  .reviewList{ display:flex; flex-direction:column; gap:14px; }
+  .reviewItem{
+    background:var(--paper-raised); border:1px solid var(--border); border-left:5px solid var(--border);
+    border-radius:10px; padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .reviewItem.ok{ border-left-color:var(--green); }
+  .reviewItem.ng{ border-left-color:var(--red); }
+  .reviewItem.skip{ border-left-color:var(--text-muted); }
+  .reviewItemHead{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .reviewMark{ margin-left:auto; font-size:13px; font-weight:700; color:var(--text-muted); }
+
+  ::selection{ background:var(--gold-soft); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================= TOEIC Trainer — core logic ================= */
+(function () {
+  "use strict";
+
+  /* ---------- static config ---------- */
+
+  var PART_META = {
+    1: { name: "写真描写問題", en: "Photographs", section: "listening", hidden: true },
+    2: { name: "応答問題", en: "Question-Response", section: "listening", hidden: true },
+    3: { name: "会話問題", en: "Conversations", section: "listening", hidden: true },
+    4: { name: "説明文問題", en: "Talks", section: "listening", hidden: true },
+    5: { name: "短文穴埋め問題", en: "Incomplete Sentences", section: "reading", hidden: false },
+    6: { name: "長文穴埋め問題", en: "Text Completion", section: "reading", hidden: false },
+    7: { name: "読解問題", en: "Reading Comprehension", section: "reading", hidden: false }
+  };
+
+  var MOCK_COUNTS = { 1: 5, 2: 15, 3: 16, 4: 12, 5: 25, 6: 8, 7: 19 };
+  var STUDY_COUNTS = { 1: 5, 2: 10, 3: 8, 4: 6, 5: 10, 6: 4, 7: 9 };
+
+  var TOPICS = [
+    "office administration", "business travel", "job interviews", "marketing campaigns",
+    "restaurant reservations", "retail shopping", "real estate", "manufacturing",
+    "shipping and logistics", "health and medicine", "human resources", "IT support",
+    "banking and finance", "conferences and seminars", "customer service",
+    "weather and scheduling changes", "public announcements", "hotel and hospitality",
+    "vehicle maintenance", "library and education", "product launches", "contracts and agreements"
+  ];
+
+  var SCENE_EMOJI = {
+    office: "🏢", meeting: "🧑‍🤝‍🧑", outdoor: "🌳", restaurant: "🍽️", shop: "🛍️",
+    airport: "✈️", home: "🏠", factory: "🏭", street: "🚗", park: "🌲",
+    kitchen: "🍳", hospital: "🏥", station: "🚉", warehouse: "📦", construction: "🏗️"
+  };
+
+  function pickTopics(n) {
+    var pool = TOPICS.slice();
+    var out = [];
+    for (var i = 0; i < n && pool.length; i++) {
+      var idx = Math.floor(Math.random() * pool.length);
+      out.push(pool.splice(idx, 1)[0]);
+    }
+    return out.join(", ");
+  }
+
+  /* ---------- state ---------- */
+
+  var state = {
+    screen: "home",           // home | sectionSelect | loading | quiz | review
+    mode: null,               // "mock" | "study"
+    studyPart: null,
+    items: [],                // flattened question items
+    idx: 0,
+    answers: {},              // id -> chosen letter
+    revealed: {},             // id -> bool (answer submitted / explanation shown)
+    scriptShown: {},          // id -> bool (script text revealed post-answer)
+    loadingDone: 0,
+    loadingTotal: 0,
+    loadingError: null,
+    startTime: null,
+    speaking: false
+  };
+
+  var appEl;
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(s) {
+    if (s === null || s === undefined) return "";
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ---------- Claude API ---------- */
+
+  function callClaude(systemPrompt, userPrompt) {
+    return fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: "user", content: userPrompt }]
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var text = (data.content || [])
+          .filter(function (b) { return b.type === "text"; })
+          .map(function (b) { return b.text; })
+          .join("\n");
+        return text;
+      });
+  }
+
+  function extractJson(text) {
+    var cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
+    var start = cleaned.search(/[\[{]/);
+    if (start > 0) cleaned = cleaned.slice(start);
+    // trim trailing junk after the last closing bracket/brace
+    var lastArr = cleaned.lastIndexOf("]");
+    var lastObj = cleaned.lastIndexOf("}");
+    var last = Math.max(lastArr, lastObj);
+    if (last > -1) cleaned = cleaned.slice(0, last + 1);
+    return JSON.parse(cleaned);
+  }
+
+  function withRetry(fn, times) {
+    times = times || 1;
+    return fn().catch(function (err) {
+      if (times <= 0) throw err;
+      return withRetry(fn, times - 1);
+    });
+  }
+
+  var SYS = "あなたはTOEIC L&Rの試験問題作成の専門家です。指定されたスキーマに厳密に従い、JSONのみを出力してください。前置き、説明文、Markdownのコードフェンスは一切含めないでください。日本語の説明(explanationJa)や和訳(translationJa)は簡潔にしてください。";
+
+  /* ---------- generators (each resolves to an array of raw group/item objects) ---------- */
+
+  function genPart1(n) {
+    var p = "TOEIC Part1（写真描写問題）の問題を" + n + "問作成してください。トピック候補: " + pickTopics(4) + "。\n" +
+      "各問題は以下のJSON配列の要素にしてください:\n" +
+      '[{"sceneType":"office|meeting|outdoor|restaurant|shop|airport|home|factory|street|park|kitchen|hospital|station|warehouse|construction",' +
+      '"statements":["A: ...","B: ...","C: ...","D: ..."],"correct":"A|B|C|D",' +
+      '"explanationJa":"40字程度で正解の理由と誤答のポイント","translationJa":"A~D全ての和訳を1文でまとめたもの"}]\n' +
+      "statementsは写真の中の人物や物の動作・状態を描写する短い英文にしてください（現在進行形やbe動詞+過去分詞など、TOEIC頻出の紛らわしい文法ポイントを混ぜてください）。JSON配列のみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (arr) {
+      return arr.map(function (q) { return { kind: "part1", data: q }; });
+    });
+  }
+
+  function genPart2(n) {
+    var p = "TOEIC Part2（応答問題）の問題を" + n + "問作成してください。トピック候補: " + pickTopics(4) + "。\n" +
+      '[{"question":"疑問文または平叙文","responses":["A ...","B ...","C ..."],"correct":"A|B|C",' +
+      '"explanationJa":"40字程度で正解の理由","translationJa":"質問と3つの応答の和訳を簡潔にまとめたもの"}]\n' +
+      "Wh疑問文、Yes/No疑問文、付加疑問文、平叙文などをバランスよく含めてください。JSON配列のみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (arr) {
+      return arr.map(function (q) { return { kind: "part2", data: q }; });
+    });
+  }
+
+  function genPart3Group() {
+    var p = "TOEIC Part3（会話問題）を1セット作成してください。トピック: " + pickTopics(1) + "。\n" +
+      '{"conversation":"Man/Womanなど話者ラベル付きの会話文（60~90語、2〜3人）","questions":[' +
+      '{"questionText":"設問文","options":["A ...","B ...","C ...","D ..."],"correct":"A|B|C|D","explanationJa":"40字程度","translationJa":"設問と正解の和訳"}' +
+      "]}\n questionsは必ず4問にしてください。JSONオブジェクトのみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (g) { return [{ kind: "part3", data: g }]; });
+  }
+
+  function genPart4Group() {
+    var p = "TOEIC Part4（説明文問題）を1セット作成してください。トピック: " + pickTopics(1) + "。アナウンス・広告・留守番電話・会議冒頭挨拶などから1つ選んでください。\n" +
+      '{"talk":"モノローグ英文（75~100語）","questions":[' +
+      '{"questionText":"設問文","options":["A ...","B ...","C ...","D ..."],"correct":"A|B|C|D","explanationJa":"40字程度","translationJa":"設問と正解の和訳"}' +
+      "]}\n questionsは必ず3問にしてください。JSONオブジェクトのみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (g) { return [{ kind: "part4", data: g }]; });
+  }
+
+  function genPart5(n) {
+    var p = "TOEIC Part5（短文穴埋め問題）を" + n + "問作成してください。トピック候補: " + pickTopics(4) + "。文法（品詞、時制、接続詞、前置詞、関係代名詞など）と語彙の問題をバランスよく混ぜてください。\n" +
+      '[{"sentence":"____を含む1文（英語）","options":["A word","B word","C word","D word"],"correct":"A|B|C|D",' +
+      '"explanationJa":"40字程度で文法・語彙のポイント","translationJa":"完成文の和訳"}]\n JSON配列のみを返してください。';
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (arr) {
+      return arr.map(function (q) { return { kind: "part5", data: q }; });
+    });
+  }
+
+  function genPart6Group() {
+    var p = "TOEIC Part6（長文穴埋め問題）を1セット作成してください。トピック: " + pickTopics(1) + "。メール・案内文・社内メモなどから1つ選んでください。\n" +
+      '{"passageTitle":"文書の種類（例: Eメール）","passage":"本文（120~160語程度、空所は[1] [2] [3] [4]の形式で埋め込む）","questions":[' +
+      '{"blankNumber":1,"options":["A ...","B ...","C ...","D ..."],"correct":"A|B|C|D","explanationJa":"40字程度","translationJa":"正解を補った箇所の和訳"}' +
+      "]}\n questionsは必ず4問（blankNumber 1~4）にしてください。1問は文挿入問題（1文全体を選ぶ）にしても構いません。JSONオブジェクトのみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (g) { return [{ kind: "part6", data: g }]; });
+  }
+
+  function genPart7Passage(qCount) {
+    var p = "TOEIC Part7（読解問題）用の文書を1つ作成してください。トピック: " + pickTopics(1) + "。広告・記事・Eメール・通知・社内文書などから1つ選んでください。\n" +
+      '{"passageTitle":"文書の種類","passage":"本文（150~220語程度）","questions":[' +
+      '{"questionText":"設問文","options":["A ...","B ...","C ...","D ..."],"correct":"A|B|C|D","explanationJa":"40字程度","translationJa":"設問と正解の和訳"}' +
+      "]}\n questionsは必ず" + qCount + "問にしてください。JSONオブジェクトのみを返してください。";
+    return withRetry(function () {
+      return callClaude(SYS, p).then(extractJson);
+    }, 1).then(function (g) { return [{ kind: "part7", data: g }]; });
+  }
+
+  /* ---------- flatten raw generator output into unified quiz items ---------- */
+
+  var uidCounter = 0;
+  function nextId() { uidCounter += 1; return "q" + uidCounter; }
+
+  function letters(n) { return ["A", "B", "C", "D"].slice(0, n); }
+
+  function flattenRaw(kind, data) {
+    var out = [];
+    if (kind === "part1") {
+      var opts = (data.statements || []).map(function (s, i) {
+        var m = /^([A-D])[:.\)]?\s*(.*)$/.exec(s);
+        return { label: letters(4)[i], text: m ? m[2] : s };
+      });
+      out.push({
+        id: nextId(), part: 1, hidden: true, groupKey: nextId(),
+        script: (data.statements || []).map(function (s) { return s.replace(/^[A-D][:.\)]?\s*/, ""); }).join(". "),
+        sceneType: data.sceneType || "office",
+        questionText: null, visibleText: null,
+        options: opts, correct: data.correct,
+        explanationJa: data.explanationJa || "", translationJa: data.translationJa || "",
+        subLabel: "1問"
+      });
+    } else if (kind === "part2") {
+      var opts2 = (data.responses || []).map(function (s, i) {
+        var m = /^([A-C])[:.\)]?\s*(.*)$/.exec(s);
+        return { label: letters(3)[i], text: m ? m[2] : s };
+      });
+      out.push({
+        id: nextId(), part: 2, hidden: true, groupKey: nextId(),
+        script: data.question || "",
+        sceneType: null,
+        questionText: null, visibleText: null,
+        options: opts2, correct: data.correct,
+        explanationJa: data.explanationJa || "", translationJa: data.translationJa || "",
+        subLabel: "1問"
+      });
+    } else if (kind === "part3" || kind === "part4") {
+      var scriptText = kind === "part3" ? (data.conversation || "") : (data.talk || "");
+      var qs = data.questions || [];
+      var gKey = nextId();
+      qs.forEach(function (q, i) {
+        out.push({
+          id: nextId(), part: kind === "part3" ? 3 : 4, hidden: true, groupKey: gKey,
+          script: scriptText, sceneType: null,
+          questionText: q.questionText || "", visibleText: null,
+          options: (q.options || []).map(function (t, j) { return { label: letters(4)[j], text: t.replace(/^[A-D][:.\)]?\s*/, "") }; }),
+          correct: q.correct,
+          explanationJa: q.explanationJa || "", translationJa: q.translationJa || "",
+          subLabel: (i + 1) + " / " + qs.length
+        });
+      });
+    } else if (kind === "part5") {
+      out.push({
+        id: nextId(), part: 5, hidden: false, groupKey: nextId(),
+        script: null, sceneType: null,
+        questionText: null, visibleText: data.sentence || "",
+        options: (data.options || []).map(function (t, j) { return { label: letters(4)[j], text: t.replace(/^[A-D][:.\)]?\s*/, "") }; }),
+        correct: data.correct,
+        explanationJa: data.explanationJa || "", translationJa: data.translationJa || "",
+        subLabel: "1問"
+      });
+    } else if (kind === "part6") {
+      var gKey6 = nextId();
+      var qs6 = data.questions || [];
+      qs6.forEach(function (q, i) {
+        out.push({
+          id: nextId(), part: 6, hidden: false, groupKey: gKey6,
+          script: null, sceneType: null,
+          questionText: "空所 [" + (q.blankNumber || (i + 1)) + "] に入る最も適切な語句を選びなさい。",
+          visibleText: (data.passageTitle ? "【" + data.passageTitle + "】\n" : "") + (data.passage || ""),
+          options: (q.options || []).map(function (t, j) { return { label: letters(4)[j], text: t.replace(/^[A-D][:.\)]?\s*/, "") }; }),
+          correct: q.correct,
+          explanationJa: q.explanationJa || "", translationJa: q.translationJa || "",
+          subLabel: (i + 1) + " / " + qs6.length
+        });
+      });
+    } else if (kind === "part7") {
+      var gKey7 = nextId();
+      var qs7 = data.questions || [];
+      qs7.forEach(function (q, i) {
+        out.push({
+          id: nextId(), part: 7, hidden: false, groupKey: gKey7,
+          script: null, sceneType: null,
+          questionText: q.questionText || "",
+          visibleText: (data.passageTitle ? "【" + data.passageTitle + "】\n" : "") + (data.passage || ""),
+          options: (q.options || []).map(function (t, j) { return { label: letters(4)[j], text: t.replace(/^[A-D][:.\)]?\s*/, "") }; }),
+          correct: q.correct,
+          explanationJa: q.explanationJa || "", translationJa: q.translationJa || "",
+          subLabel: (i + 1) + " / " + qs7.length
+        });
+      });
+    }
+    return out;
+  }
+
+  /* ---------- pool runner ---------- */
+
+  function runPool(tasks, limit, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var results = [];
+      var next = 0;
+      var active = 0;
+      var done = 0;
+      var failed = false;
+
+      function launch() {
+        if (failed) return;
+        if (next >= tasks.length) {
+          if (active === 0) resolve(results);
+          return;
+        }
+        var i = next++;
+        active++;
+        tasks[i]()
+          .then(function (r) {
+            results[i] = r;
+            active--; done++;
+            if (onProgress) onProgress(done, tasks.length);
+            launch();
+          })
+          .catch(function (err) {
+            failed = true;
+            reject(err);
+          });
+        launch();
+      }
+      var starters = Math.min(limit, tasks.length);
+      for (var i = 0; i < starters; i++) launch();
+      if (tasks.length === 0) resolve(results);
+    });
+  }
+
+  /* ---------- session builders ---------- */
+
+  function buildTaskList(counts, includeCallInfo) {
+    var tasks = [];
+    // part1 & part2 in batches of 5
+    function batches(total, size) {
+      var out = [];
+      var left = total;
+      while (left > 0) { var n = Math.min(size, left); out.push(n); left -= n; }
+      return out;
+    }
+    batches(counts[1] || 0, 5).forEach(function (n) {
+      tasks.push(function () { return genPart1(n); });
+    });
+    batches(counts[2] || 0, 5).forEach(function (n) {
+      tasks.push(function () { return genPart2(n); });
+    });
+    var p3groups = Math.round((counts[3] || 0) / 4);
+    for (var i = 0; i < p3groups; i++) tasks.push(function () { return genPart3Group(); });
+    var p4groups = Math.round((counts[4] || 0) / 3);
+    for (var j = 0; j < p4groups; j++) tasks.push(function () { return genPart4Group(); });
+    batches(counts[5] || 0, 5).forEach(function (n) {
+      tasks.push(function () { return genPart5(n); });
+    });
+    var p6groups = Math.round((counts[6] || 0) / 4);
+    for (var k = 0; k < p6groups; k++) tasks.push(function () { return genPart6Group(); });
+    var p7left = counts[7] || 0;
+    var p7sizes = [];
+    while (p7left > 0) { var s = Math.min(5, p7left); p7sizes.push(s); p7left -= s; }
+    p7sizes.forEach(function (n) {
+      tasks.push(function () { return genPart7Passage(n); });
+    });
+    return tasks;
+  }
+
+  function startSession(mode, part) {
+    state.mode = mode;
+    state.studyPart = part || null;
+    state.items = [];
+    state.idx = 0;
+    state.answers = {};
+    state.revealed = {};
+    state.scriptShown = {};
+    state.loadingDone = 0;
+    state.loadingError = null;
+    state.screen = "loading";
+    render();
+
+    var counts;
+    if (mode === "mock") {
+      counts = MOCK_COUNTS;
+    } else {
+      counts = {};
+      counts[part] = STUDY_COUNTS[part];
+    }
+    var tasks = buildTaskList(counts);
+    state.loadingTotal = tasks.length;
+
+    runPool(tasks, 5, function (done) {
+      state.loadingDone = done;
+      render();
+    }).then(function (results) {
+      var items = [];
+      results.forEach(function (batch) {
+        batch.forEach(function (entry) {
+          items = items.concat(flattenRaw(entry.kind, entry.data));
+        });
+      });
+      // shuffle option order lightly? keep as-is for now (labels already correct)
+      state.items = shuffleKeepPartOrder(items, mode);
+      state.startTime = Date.now();
+      state.screen = "quiz";
+      render();
+    }).catch(function (err) {
+      state.loadingError = (err && err.message) ? err.message : "問題の生成に失敗しました。";
+      render();
+    });
+  }
+
+  function shuffleKeepPartOrder(items, mode) {
+    if (mode !== "mock") return items;
+    // group by part, keep group integrity, randomize order of groups within each part
+    var byPart = {};
+    items.forEach(function (it) {
+      byPart[it.part] = byPart[it.part] || [];
+      byPart[it.part].push(it);
+    });
+    var out = [];
+    [1, 2, 3, 4, 5, 6, 7].forEach(function (p) {
+      var arr = byPart[p] || [];
+      var groups = [];
+      var seen = {};
+      arr.forEach(function (it) {
+        if (!seen[it.groupKey]) { seen[it.groupKey] = []; groups.push(seen[it.groupKey]); }
+        seen[it.groupKey].push(it);
+      });
+      for (var i = groups.length - 1; i > 0; i--) {
+        var r = Math.floor(Math.random() * (i + 1));
+        var tmp = groups[i]; groups[i] = groups[r]; groups[r] = tmp;
+      }
+      groups.forEach(function (g) { out = out.concat(g); });
+    });
+    return out;
+  }
+
+  /* ---------- TTS ---------- */
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = state.speechRate || 0.95;
+    state.speaking = true;
+    u.onend = function () { state.speaking = false; updateSpeakButtons(); };
+    u.onerror = function () { state.speaking = false; updateSpeakButtons(); };
+    window.speechSynthesis.speak(u);
+    updateSpeakButtons();
+  }
+
+  function stopSpeak() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    state.speaking = false;
+  }
+
+  function updateSpeakButtons() {
+    var btns = document.querySelectorAll(".speakBtn");
+    btns.forEach(function (b) {
+      b.textContent = state.speaking ? "⏸ 再生中…" : "🔊 音声を再生";
+    });
+  }
+
+  /* ---------- navigation handlers (exposed on window) ---------- */
+
+  function confirmLeave() {
+    if (state.screen === "quiz" && state.items.length) {
+      return window.confirm("学習セッションを中断します。よろしいですか？");
+    }
+    return true;
+  }
+
+  window.goHome = function () {
+    if (!confirmLeave()) return;
+    stopSpeak();
+    state.screen = "home";
+    render();
+  };
+
+  window.goSection = function () {
+    if (!confirmLeave()) return;
+    stopSpeak();
+    state.screen = "sectionSelect";
+    render();
+  };
+
+  window.startMock = function () {
+    startSession("mock", null);
+  };
+
+  window.openSectionSelect = function () {
+    state.screen = "sectionSelect";
+    render();
+  };
+
+  window.selectPart = function (p) {
+    startSession("study", p);
+  };
+
+  window.chooseAnswer = function (id, letter) {
+    if (state.revealed[id]) return;
+    state.answers[id] = letter;
+    if (state.mode === "study") {
+      state.revealed[id] = true;
+    }
+    render();
+  };
+
+  window.confirmMockAnswer = function (id) {
+    state.revealed[id] = true;
+    render();
+  };
+
+  window.playScript = function (text) {
+    speak(text);
+  };
+
+  window.toggleScriptShown = function (id) {
+    state.scriptShown[id] = !state.scriptShown[id];
+    render();
+  };
+
+  window.gotoQuestion = function (delta) {
+    stopSpeak();
+    var ni = state.idx + delta;
+    if (ni < 0) ni = 0;
+    if (ni >= state.items.length) {
+      finishSession();
+      return;
+    }
+    state.idx = ni;
+    render();
+  };
+
+  window.finishSessionNow = function () {
+    if (window.confirm("ここまでの内容でセッションを終了し、結果を見ますか？")) {
+      finishSession();
+    }
+  };
+
+  function finishSession() {
+    stopSpeak();
+    state.screen = "review";
+    state.reviewIdx = 0;
+    render();
+  }
+
+  window.regenerate = function () {
+    if (state.mode === "mock") startSession("mock", null);
+    else startSession("study", state.studyPart);
+  };
+
+  window.reviewGoto = function (i) {
+    state.reviewIdx = i;
+    render();
+  };
+
+  /* ---------- render helpers ---------- */
+
+  function fmtElapsed(ms) {
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return (h > 0 ? h + ":" : "") + pad(m) + ":" + pad(sec);
+  }
+
+  function topBar(opts) {
+    opts = opts || {};
+    var html = '<div class="topbar">';
+    html += '<button class="tbBtn" onclick="window.goHome()">🏠 ホーム</button>';
+    if (opts.section) {
+      html += '<button class="tbBtn" onclick="window.goSection()">← セクション選択</button>';
+    }
+    if (opts.right) html += '<div class="tbRight">' + opts.right + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function partBadge(part) {
+    var m = PART_META[part];
+    var cls = m.section === "listening" ? "badge listen" : "badge read";
+    return '<span class="' + cls + '">Part ' + part + ' ・ ' + m.name + '</span>';
+  }
+
+  /* ---------- screen: home ---------- */
+
+  function renderHome() {
+    var html = '';
+    html += '<div class="hero">';
+    html += '  <div class="eyebrow">TOEIC L&amp;R TRAINER</div>';
+    html += '  <h1>今日の一点は、<br>本番で一点に変わる。</h1>';
+    html += '  <p class="lede">本番形式の模擬テストと、パート別の精読トレーニング。すべての設問に文法・語彙の解説と和訳付き。</p>';
+    html += '</div>';
+    html += '<div class="modeGrid">';
+
+    html += '  <div class="modeCard" onclick="window.startMock()">';
+    html += '    <div class="modeNum">MODE 01</div>';
+    html += '    <h2>本番テスト</h2>';
+    html += '    <p>Part1〜7、全100問を本番と同じ構成・順序で。リスニングは音声のみ、結果は最後にまとめて確認します。</p>';
+    html += '    <div class="modeMeta">⏱ 通し演習 ・ 📊 概算スコア判定 ・ 🔀 毎回ランダム生成</div>';
+    html += '    <div class="modeCta">テストを開始する →</div>';
+    html += '  </div>';
+
+    html += '  <div class="modeCard" onclick="window.openSectionSelect()">';
+    html += '    <div class="modeNum">MODE 02</div>';
+    html += '    <h2>パート別学習</h2>';
+    html += '    <p>Part1〜7から選んで集中演習。1問ごとに正誤・文法・語彙・和訳の詳細解説がすぐ確認できます。</p>';
+    html += '    <div class="modeMeta">📝 即時解説 ・ 🎯 弱点克服 ・ 🔀 セットは毎回ランダム</div>';
+    html += '    <div class="modeCta">パートを選ぶ →</div>';
+    html += '  </div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- screen: section select ---------- */
+
+  function renderSectionSelect() {
+    var html = topBar({ section: false });
+    html += '<div class="sectionWrap">';
+    html += '<h2 class="screenTitle">パートを選択</h2>';
+    html += '<p class="screenSub">設問数はセッションごとに自動生成されます（再挑戦のたびに内容が変わります）。</p>';
+    html += '<div class="partGrid">';
+    [1, 2, 3, 4, 5, 6, 7].forEach(function (p) {
+      var m = PART_META[p];
+      var isListen = m.section === "listening";
+      html += '<div class="partCard ' + (isListen ? 'listen' : 'read') + '" onclick="window.selectPart(' + p + ')">';
+      html += '  <div class="partCardTop"><span class="partNum">Part ' + p + '</span><span class="secTag">' + (isListen ? 'LISTENING' : 'READING') + '</span></div>';
+      html += '  <h3>' + m.name + '</h3>';
+      html += '  <p class="partEn">' + m.en + '</p>';
+      html += '  <div class="partCount">全' + STUDY_COUNTS[p] + '問 ・ 1問ずつ解説付き</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    return html;
+  }
+
+  /* ---------- screen: loading ---------- */
+
+  function renderLoading() {
+    var html = topBar({ section: state.mode === "study" });
+    html += '<div class="loadingWrap">';
+    if (state.loadingError) {
+      html += '<div class="loadCard error">';
+      html += '<div class="loadIcon">⚠️</div>';
+      html += '<h2>問題の生成に失敗しました</h2>';
+      html += '<p>' + escapeHtml(state.loadingError) + '</p>';
+      html += '<button class="primaryBtn" onclick="window.regenerate()">再試行する</button>';
+      html += '</div>';
+    } else {
+      var pct = state.loadingTotal ? Math.round((state.loadingDone / state.loadingTotal) * 100) : 0;
+      html += '<div class="loadCard">';
+      html += '<div class="loadIcon spin">📝</div>';
+      html += '<h2>問題を生成しています…</h2>';
+      html += '<p>AIが毎回オリジナルの設問・解説・和訳を作成しています。しばらくお待ちください。</p>';
+      html += '<div class="progressOuter"><div class="progressInner" style="width:' + pct + '%"></div></div>';
+      html += '<div class="progressLabel mono">' + state.loadingDone + ' / ' + state.loadingTotal + ' バッチ完了</div>';
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- screen: quiz ---------- */
+
+  function renderQuiz() {
+    var item = state.items[state.idx];
+    if (!item) return renderLoading();
+    var isStudy = state.mode === "study";
+    var revealed = !!state.revealed[item.id];
+    var chosen = state.answers[item.id];
+
+    var right = '<span class="mono qCount">Q ' + String(state.idx + 1).padStart(3, "0") + ' / ' + state.items.length + '</span>';
+    if (state.mode === "mock") {
+      right += '<span class="mono timer" id="timerLabel">⏱ ' + fmtElapsed(Date.now() - state.startTime) + '</span>';
+    }
+    var html = topBar({ section: isStudy, right: right });
+
+    html += '<div class="quizWrap">';
+    html += '<div class="progressOuter thin"><div class="progressInner" style="width:' + (((state.idx) / state.items.length) * 100) + '%"></div></div>';
+
+    html += '<div class="quizCard">';
+    html += partBadge(item.part) + '<span class="subLabel">' + escapeHtml(item.subLabel) + '</span>';
+
+    // Stimulus block
+    if (item.hidden) {
+      html += '<div class="stimBox">';
+      if (item.part === 1) {
+        html += '<div class="photoFrame"><span class="photoEmoji">' + (SCENE_EMOJI[item.sceneType] || "🖼️") + '</span></div>';
+        html += '<p class="stimHint">写真を見て、最も適切に描写している選択肢を選びましょう。音声で4つの説明文が流れます（本番同様、文章は表示されません）。</p>';
+      } else if (item.part === 2) {
+        html += '<p class="stimHint">音声で1つの質問（または発言）が流れます。最も適切な応答を選びましょう。</p>';
+      } else {
+        html += '<p class="stimHint">音声で' + (item.part === 3 ? "会話" : "説明文") + 'が流れます。内容を聞いて設問に答えましょう。</p>';
+      }
+      html += '<button class="speakBtn" onclick="window.playCurrentScript()">🔊 音声を再生</button>';
+      if (revealed) {
+        html += '<button class="ghostBtn" onclick="window.toggleScriptShown(\'' + item.id + '\')">' + (state.scriptShown[item.id] ? "英文を隠す" : "英文を表示する") + '</button>';
+        if (state.scriptShown[item.id]) {
+          html += '<div class="scriptBox">' + escapeHtml(item.script) + '</div>';
+        }
+      }
+      html += '</div>';
+    } else if (item.visibleText && item.part !== 5) {
+      html += '<div class="passageBox">' + escapeHtml(item.visibleText).replace(/\n/g, "<br>") + '</div>';
+    }
+
+    if (item.questionText) {
+      html += '<div class="qText">' + escapeHtml(item.questionText) + '</div>';
+    } else if (item.visibleText && item.part === 5) {
+      html += '<div class="qText sentence">' + escapeHtml(item.visibleText) + '</div>';
+    }
+
+    html += '<div class="options">';
+    item.options.forEach(function (opt) {
+      var cls = "optBtn";
+      if (revealed && isStudy) {
+        if (opt.label === item.correct) cls += " correct";
+        else if (opt.label === chosen) cls += " wrong";
+      } else if (opt.label === chosen) {
+        cls += " selected" + (revealed ? " locked" : "");
+      }
+      html += '<button class="' + cls + '" ' + (revealed ? "disabled" : "") +
+        ' onclick="window.chooseAnswer(\'' + item.id + '\',\'' + opt.label + '\')">' +
+        '<span class="optLabel">' + opt.label + '</span><span class="optText">' + escapeHtml(opt.text) + '</span></button>';
+    });
+    html += '</div>';
+
+    if (isStudy && chosen && !revealed) {
+      // shouldn't normally happen since study reveals immediately, safeguard
+    }
+    if (isStudy && revealed) {
+      var ok = chosen === item.correct;
+      html += '<div class="explainBox ' + (ok ? "ok" : "ng") + '">';
+      html += '<div class="explainHead">' + (ok ? "✅ 正解" : "❌ 不正解（正解: " + item.correct + "）") + '</div>';
+      html += '<div class="explainRow"><span class="explainLabel">解説</span><span>' + escapeHtml(item.explanationJa) + '</span></div>';
+      html += '<div class="explainRow"><span class="explainLabel">和訳</span><span>' + escapeHtml(item.translationJa) + '</span></div>';
+      html += '</div>';
+    }
+    if (state.mode === "mock" && chosen && !revealed) {
+      html += '<button class="primaryBtn wide" onclick="window.confirmMockAnswer(\'' + item.id + '\')">回答を確定する</button>';
+    }
+
+    html += '</div>'; // quizCard
+
+    html += '<div class="quizNav">';
+    html += '<button class="navBtn" ' + (state.idx === 0 ? "disabled" : "") + ' onclick="window.gotoQuestion(-1)">← 前の問題</button>';
+    var nextDisabled = !revealed;
+    html += '<button class="navBtn primary" ' + (nextDisabled ? "disabled" : "") + ' onclick="window.gotoQuestion(1)">' +
+      (state.idx === state.items.length - 1 ? "結果を見る →" : "次の問題 →") + '</button>';
+    html += '</div>';
+    html += '<div class="finishRow"><button class="linkBtn" onclick="window.finishSessionNow()">ここでセッションを終了して結果を見る</button></div>';
+
+    html += '</div>'; // quizWrap
+    return html;
+  }
+
+  /* ---------- screen: review ---------- */
+
+  function scoreEstimate() {
+    var lc = 0, lt = 0, rc = 0, rt = 0;
+    state.items.forEach(function (it) {
+      var isListen = PART_META[it.part].section === "listening";
+      var correct = state.answers[it.id] === it.correct;
+      if (isListen) { lt++; if (correct) lc++; } else { rt++; if (correct) rc++; }
+    });
+    var lScaled = lt ? Math.round((lc / lt) * 495 / 5) * 5 : 0;
+    var rScaled = rt ? Math.round((rc / rt) * 495 / 5) * 5 : 0;
+    return { lc: lc, lt: lt, rc: rc, rt: rt, lScaled: lScaled, rScaled: rScaled, total: lScaled + rScaled };
+  }
+
+  function scoreDial(pct) {
+    var r = 54, c = 2 * Math.PI * r;
+    var off = c * (1 - pct / 100);
+    return '<svg class="dial" viewBox="0 0 130 130">' +
+      '<circle cx="65" cy="65" r="' + r + '" class="dialBg"/>' +
+      '<circle cx="65" cy="65" r="' + r + '" class="dialFg" style="stroke-dasharray:' + c + ';stroke-dashoffset:' + off + '"/>' +
+      '</svg>';
+  }
+
+  function renderReview() {
+    var s = scoreEstimate();
+    var totalCorrect = s.lc + s.rc, totalCount = s.lt + s.rt;
+    var pct = totalCount ? Math.round((totalCorrect / totalCount) * 100) : 0;
+
+    var html = topBar({ section: false });
+    html += '<div class="reviewWrap">';
+    html += '<h2 class="screenTitle">結果</h2>';
+
+    html += '<div class="scoreCard">';
+    html += '<div class="dialWrap">' + scoreDial(pct) + '<div class="dialCenter"><div class="dialPct mono">' + pct + '%</div><div class="dialSub">正答率</div></div></div>';
+    html += '<div class="scoreStats">';
+    html += '<div class="statRow"><span>Listening</span><span class="mono">' + s.lc + ' / ' + s.lt + '</span></div>';
+    html += '<div class="statRow"><span>Reading</span><span class="mono">' + s.rc + ' / ' + s.rt + '</span></div>';
+    html += '<div class="statRow total"><span>概算スコア（参考値）</span><span class="mono">' + s.total + ' / 990</span></div>';
+    html += '<p class="scoreNote">※ 正答率から単純換算した参考値です。公式スコアとは異なります。</p>';
+    html += '</div></div>';
+
+    html += '<div class="reviewActions">';
+    html += '<button class="primaryBtn" onclick="window.regenerate()">🔀 新しいセットに挑戦</button>';
+    html += '<button class="ghostBtn" onclick="window.goSection()">パート選択に戻る</button>';
+    html += '<button class="ghostBtn" onclick="window.goHome()">ホームに戻る</button>';
+    html += '</div>';
+
+    html += '<h3 class="reviewSubTitle">設問ごとの復習</h3>';
+    html += '<div class="reviewList">';
+    state.items.forEach(function (it, i) {
+      var correct = state.answers[it.id] === it.correct;
+      var answered = !!state.answers[it.id];
+      html += '<div class="reviewItem ' + (answered ? (correct ? "ok" : "ng") : "skip") + '">';
+      html += '<div class="reviewItemHead">';
+      html += '<span class="mono">Q' + String(i + 1).padStart(3, "0") + '</span>';
+      html += partBadge(it.part);
+      html += '<span class="reviewMark">' + (answered ? (correct ? "✅" : "❌") : "―未回答") + '</span>';
+      html += '</div>';
+      if (it.hidden) {
+        html += '<div class="scriptBox small">' + escapeHtml(it.script) + '</div>';
+      } else if (it.visibleText) {
+        html += '<div class="passageBox small">' + escapeHtml(it.visibleText).replace(/\n/g, "<br>") + '</div>';
+      }
+      if (it.questionText) html += '<div class="qText small">' + escapeHtml(it.questionText) + '</div>';
+      html += '<div class="options small">';
+      it.options.forEach(function (opt) {
+        var cls = "optBtn small";
+        if (opt.label === it.correct) cls += " correct";
+        else if (opt.label === state.answers[it.id]) cls += " wrong";
+        html += '<div class="' + cls + '"><span class="optLabel">' + opt.label + '</span><span class="optText">' + escapeHtml(opt.text) + '</span></div>';
+      });
+      html += '</div>';
+      html += '<div class="explainBox small"><div class="explainRow"><span class="explainLabel">解説</span><span>' + escapeHtml(it.explanationJa) + '</span></div>';
+      html += '<div class="explainRow"><span class="explainLabel">和訳</span><span>' + escapeHtml(it.translationJa) + '</span></div></div>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  window.playCurrentScript = function () {
+    var item = state.items[state.idx];
+    if (item && item.script) speak(item.script);
+  };
+
+  /* ---------- master render ---------- */
+
+  function render() {
+    if (!appEl) appEl = $("app");
+    var html;
+    if (state.screen === "home") html = renderHome();
+    else if (state.screen === "sectionSelect") html = renderSectionSelect();
+    else if (state.screen === "loading") html = renderLoading();
+    else if (state.screen === "quiz") html = renderQuiz();
+    else if (state.screen === "review") html = renderReview();
+    else html = renderHome();
+    appEl.innerHTML = html;
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  var timerInterval = setInterval(function () {
+    if (state.screen === "quiz" && state.mode === "mock") {
+      var el = $("timerLabel");
+      if (el) el.textContent = "⏱ " + fmtElapsed(Date.now() - state.startTime);
+    }
+  }, 1000);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    appEl = $("app");
+    render();
+  });
+
+})();
+
+</script>
+</body>
+</html>
