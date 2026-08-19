@@ -331,7 +331,7 @@
 
   /* ---------- Claude API ---------- */
 
-  function callClaude(systemPrompt, userPrompt) {
+   function callClaude(systemPrompt, userPrompt) {
     return fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
